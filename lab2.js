@@ -19,7 +19,7 @@ auth1.textContent = "Здравствуйте, <b>Анна</b>!";
 const auth2 = document.getElementById("auth");
 auth2.innerHTML = "Здравствуйте, <b>Анна</b>!";
 
-// textContent показывает всё как обычный текст и текст <b> тоже вывелся на экран как текст
+// textContent показывает всё, и обычный текст, и текст типа <b>
 // innerHTML понимает HTML-теги, поэтому имя стало жирным
 
 
@@ -63,26 +63,55 @@ function rightValue(obj) {
 // 2.3. Классы и стили
 // Уровень A
 // 2.3.1
-
+document.querySelectorAll("#books tbody tr.body").forEach((tr) => {
+    const rating = Number(tr.querySelector(".rating").textContent);
+    if (rating >= 4.5) {tr.classList.add("highlight")};
+})
 
 // 2.3.2
+const showLogin = document.getElementById("login");
+showLogin.classList.remove(".hidden");
+showLogin.classList.add(".hidden");
 
 // 2.3.3
+console.log(document.querySelector("#books tbody tr.book").contains("highlight"));
+console.log(document.querySelector("#books tbody tr.book").className);
+
+
+// 2.3.4
+document.querySelectorAll("#books tbody tr.book[data-available=false]").forEach((tr) => {
+    tr.styly.removeProperty("opacity");
+})
 
 // Уровень B
-
+const style = document.createElement("style")
+style.textContent = " .odd { background: #f4f4f4 } "
+document.head.append(style)
 
 // 2.4. Создаём и перемещаем элементы
 // Уровень A
 // 2.4.1
+const hypidrion_li = document.createElement("li")
+hypidrion_li.textContent = "Гиперион"
+
 
 // 2.4.2
+const vim_li = document.createElement("li")
+vim_li.textContent = "Война и мир"
 
 // 2.4.3
+const sz_li = document.createElement("li")
+sz_li.textContent = "Собачье сердце"
 
 // 2.4.4
 
+
 // 2.4.5
+const solaris_li = document.createElement("li")
+solaris_li.textContent = "Солярис"
+
+
+// 2.4.6
 
 // Уровень B
 
