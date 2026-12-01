@@ -140,5 +140,25 @@ tbody.append(rowClone)
 
 // 2.6. «Мои книги» из loans
 //Уровень A
+function renderMyBooks(userId) {
+    const myList = document.getElementById("my-list");
+    let historyTitle = document.getElementById("history-title");
+    let historyList = document.getElementById("history");
+
+    if (!historyTitle) {
+        historyTitle = document.createElement("h3")
+        historyTitle.id = "history-title"
+        historyTitle.textContent = "История"
+
+        historyList = document.createElement("ul");
+        historyList.id = "history";
+
+        myList.after(historyTitle, historyList);
+    }
+
+    //const returnedBooks
+
+    //historyList.replaceChildren(...history)
+}
 
 // Уровень B
