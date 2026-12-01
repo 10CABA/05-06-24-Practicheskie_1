@@ -19,9 +19,8 @@ auth1.textContent = "Здравствуйте, <b>Анна</b>!";
 const auth2 = document.getElementById("auth");
 auth2.innerHTML = "Здравствуйте, <b>Анна</b>!";
 
-// textContent показывает всё, и обычный текст, и текст типа <b>
+// textContent показывает и выводит всё, и обычный текст, и текст типа <b>
 // innerHTML понимает HTML-теги, поэтому имя стало жирным
-
 
 
 // 2.2. Атрибуты и data-*
@@ -63,55 +62,72 @@ function rightValue(obj) {
 // 2.3. Классы и стили
 // Уровень A
 // 2.3.1
-document.querySelectorAll("#books tbody tr.body").forEach((tr) => {
+document.querySelectorAll("#books tbody tr.book").forEach((tr) => {
     const rating = Number(tr.querySelector(".rating").textContent);
-    if (rating >= 4.5) {tr.classList.add("highlight")};
+    if (rating >= 4.5) tr.classList.add("highlight");
 })
 
 // 2.3.2
-const showLogin = document.getElementById("login");
-showLogin.classList.remove(".hidden");
-showLogin.classList.add(".hidden");
+const loginForm = document.getElementById("login");
+loginForm.classList.remove("hidden");
+loginForm.classList.add("hidden");
 
 // 2.3.3
-console.log(document.querySelector("#books tbody tr.book").contains("highlight"));
-console.log(document.querySelector("#books tbody tr.book").className);
+const firstRow = document.querySelector("#books tbody tr.book");
+console.log(firstRow.classList.contains("highlight"));
+console.log(firstRow.className);
 
 
 // 2.3.4
 document.querySelectorAll("#books tbody tr.book[data-available=false]").forEach((tr) => {
-    tr.styly.removeProperty("opacity");
+    tr.style.opacity = "0.5";
+    tr.style.removeProperty("opacity");
 })
 
 // Уровень B
-const style = document.createElement("style")
+const style = document.createElement("style");
 style.textContent = " .odd { background: #f4f4f4 } "
-document.head.append(style)
+document.head.append(style);
+
+document.querySelectorAll("#books tbody tr.book").forEach((tr, index) => {
+    if (index % 2 === 0) tr.classList.add("odd")
+})
+
 
 // 2.4. Создаём и перемещаем элементы
 // Уровень A
 // 2.4.1
+const myList = document.getElementById("my-list");
 const hypidrion_li = document.createElement("li")
 hypidrion_li.textContent = "Гиперион"
+myList.append(hypidrion_li)
 
 
 // 2.4.2
 const vim_li = document.createElement("li")
 vim_li.textContent = "Война и мир"
+myList.append(vim_li)
 
 // 2.4.3
 const sz_li = document.createElement("li")
 sz_li.textContent = "Собачье сердце"
+myList.append(sz_li)
 
 // 2.4.4
-
+myList.lastElementChild.remove()
 
 // 2.4.5
 const solaris_li = document.createElement("li")
 solaris_li.textContent = "Солярис"
+myList.children[1].replaceWith(solaris_li)
 
 
 // 2.4.6
+const tbody = document.querySelector("#books tbody");
+const rowClone = tbody.firstElementChild.cloneNode(true);
+rowClone.dataset.id = "7"
+rowClone.querySelector(".title").textContent = "Копич"
+tbody.append(rowClone)
 
 // Уровень B
 
