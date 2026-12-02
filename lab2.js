@@ -59,6 +59,7 @@ function rightValue(obj) {
     return result;
 }
 
+
 // 2.3. Классы и стили
 // Уровень A
 // 2.3.1
@@ -102,7 +103,6 @@ const hypidrion_li = document.createElement("li")
 hypidrion_li.textContent = "Гиперион"
 myList.append(hypidrion_li)
 
-
 // 2.4.2
 const vim_li = document.createElement("li")
 vim_li.textContent = "Война и мир"
@@ -121,7 +121,6 @@ const solaris_li = document.createElement("li")
 solaris_li.textContent = "Солярис"
 myList.children[1].replaceWith(solaris_li)
 
-
 // 2.4.6
 const tbody = document.querySelector("#books tbody");
 const rowClone = tbody.firstElementChild.cloneNode(true);
@@ -130,12 +129,78 @@ rowClone.querySelector(".title").textContent = "Копич"
 tbody.append(rowClone)
 
 // Уровень B
+myList.insertAdjacentHTML("beforebegin", "<li>beforebegin</li>");
+myList.insertAdjacentHTML("afterbegin", "<li>afterbegin</li>");
+myList.insertAdjacentHTML("beforeend", "<li>beforeend</li>");
+myList.insertAdjacentHTML("afterend", "<li>afterend</li>");
 
 
 // 2.5. Каталог из массива
-// Уровень A
+function starsRating(rating) {
+    //★★★★☆
+    let stars = ""
+    const allStars = Math.round(rating)
+    for (let i=0; i<5; i++) {
+        if (i < allStars) {
+             stars += "★"
+        } else {
+            stars += "☆" 
+         }
+    }
 
-// Уровень B
+    return stars
+}
+
+function createRow(book) {
+    const tr = document.createElement("tr")
+    tr.className = "book"
+    tr.dataset.id = book.id
+    tr.dataset.genre = book.genre
+    tr.dataset.available = book.available
+
+    const tdTitle = document.createElement("td")
+    tdTitle.className = "title"
+    tdTitle.textContent = book.title
+
+    const tdAuthor = document.createElement("td")
+    tdAuthor.className = "author"
+    tdAuthor.textContent = book.author
+
+    const tdYear = document.createElement("td")
+    tdYear.className = "year"
+    tdYear.textContent = book.year
+
+    const tdGenre = document.createElement("td")
+    tdGenre.className = "genre"
+    tdGenre.textContent = book.genre
+
+    const tdRating = document.createElement("td")
+    tdRating.className = "rating"
+    tdRating.dataset.value = book.rating
+    tdRating.textContent = starsRating(book.rating)
+
+    if (book.rating >= 4.7) tdRating.classList.add("top");
+    const tdAction = document.createElement("td")
+    const btn = document.createElement("button")
+    btn.className = "take"
+
+    if (book.available) {
+        btn.disabled = false
+        btn.textContent = "Взять"
+    } else {
+        btn.disabled = true
+        btn.textContent = "Выдана"
+    }
+
+    tdAction.append(btn)
+    tr.append(tdTitle, tdAuthor, tdYear, tdGenre, tdRating, tdAction)
+    return tr
+}
+
+function renderCatalog(list) {
+    const tbody = document.querySelector("#books tbody");
+    tbody.replaceChildren(...list.map((book) => createRow(book)))
+}
 
 
 // 2.6. «Мои книги» из loans
