@@ -106,12 +106,12 @@ myList.append(hypidrion_li)
 // 2.4.2
 const vim_li = document.createElement("li")
 vim_li.textContent = "Война и мир"
-myList.append(vim_li)
+myList.prepend (vim_li)
 
 // 2.4.3
 const sz_li = document.createElement("li")
 sz_li.textContent = "Собачье сердце"
-myList.append(sz_li)
+myList.firstElementChild.after(sz_li)
 
 // 2.4.4
 myList.lastElementChild.remove()
@@ -124,8 +124,8 @@ myList.children[1].replaceWith(solaris_li)
 // 2.4.6
 const tbody = document.querySelector("#books tbody");
 const rowClone = tbody.firstElementChild.cloneNode(true);
-rowClone.dataset.id = "7"
-rowClone.querySelector(".title").textContent = "Копич"
+rowClone.dataset.id = "7";
+rowClone.querySelector(".title").textContent = "Копия";
 tbody.append(rowClone)
 
 // Уровень B
@@ -138,14 +138,11 @@ myList.insertAdjacentHTML("afterend", "<li>afterend</li>");
 // 2.5. Каталог из массива
 function starsRating(rating) {
     //★★★★☆
-    let stars = ""
-    const allStars = Math.round(rating)
+    let stars = "";
+    const allStars = Math.round(rating);
     for (let i=0; i<5; i++) {
-        if (i < allStars) {
-             stars += "★"
-        } else {
-            stars += "☆" 
-         }
+        if (i < allStars) {stars += "★"}
+        else {stars += "☆"}
     }
 
     return stars
@@ -180,9 +177,9 @@ function createRow(book) {
     tdRating.textContent = starsRating(book.rating)
 
     if (book.rating >= 4.7) tdRating.classList.add("top");
-    const tdAction = document.createElement("td")
-    const btn = document.createElement("button")
-    btn.className = "take"
+    const tdAction = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.className = "take";
 
     if (book.available) {
         btn.disabled = false
@@ -204,26 +201,70 @@ function renderCatalog(list) {
 
 
 // 2.6. «Мои книги» из loans
-//Уровень A
 function renderMyBooks(userId) {
-    const myList = document.getElementById("my-list");
+    const myList = document.getElementById("my-list")
+
+    // Уровень A
+    const activeItems = [];
+    for (const loan of loans) {
+        if (loan.userId === userId && loan.returnedAt === null) {
+            let book_ = null
+            for (const book of books) {
+                if (book.id === loan.bookId) {
+                    book_ = book;
+                    break
+                }
+            }
+
+            if (book_) {
+                const newLi = document.createElement("li");
+                newLi.dataset.bookId = book_.id;
+                newLi.textContent = `${book_.title} — взята ${loan.takenAt}`;
+                activeItems.push(newLi)
+            }
+        }
+    }
+
+    myList.replaceChildren(...activeItems)
+
+    // Уровень B
+    // В колонке рейтинга покажите звёзды (★★★★☆), а число сохраните в data-value. Ячейкам с рейтингом 4.7 и выше добавьте класс top.
     let historyTitle = document.getElementById("history-title");
     let historyList = document.getElementById("history");
 
     if (!historyTitle) {
-        historyTitle = document.createElement("h3")
-        historyTitle.id = "history-title"
-        historyTitle.textContent = "История"
-
+        historyTitle = document.createElement("h3");
+        historyTitle.id = "history-title";
+        historyTitle.textContent = "История";
         historyList = document.createElement("ul");
         historyList.id = "history";
-
-        myList.after(historyTitle, historyList);
+        myList.parentElement.append(historyTitle, historyList)
     }
 
-    //const returnedBooks
+    const historyItems = [];
+    for (const loan of loans) { 
+        if (loan.userId === userId && loan.returnedAt !== null) {
+            let book_ = null;
+            for (const book of books) {
+                if (book.id === loan.bookId) {
+                    book_ = book;
+                    break
+                }
+            }
 
-    //historyList.replaceChildren(...history)
+            if (book_) {
+                const newLi = document.createElement("li");
+                newLi.textContent = `${book_.title} — ${starsRating(loan.rating)}`;
+                historyItems.push(newLi);
+            }
+        }
+    }
+    
+    historyList.replaceChildren(...historyItems);
 }
 
-// Уровень B
+renderCatalog(books)
+
+renderMyBooks(1)
+//renderMyBooks(99)
+//renderMyBooks(2)
