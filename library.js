@@ -1,4 +1,4 @@
-class library {
+class Library {
     constructor({books, users, loans}) {
         this.books = books;
         this.users = users;
@@ -14,16 +14,27 @@ class library {
 
         for (const book of this.books) {
             const title = book.title.toLowerCase().includes(query_);
-            const author = book.author.toLowerCase().include(query_);
+            const author = book.author.toLowerCase().includes(query_);
+
+            let equalQuery = false;
+            if (query_ === "" ||  title || author) equalQuery = true;
+
+            let equalGenre = false;
+            if (genre === "" || book.genre === genre) equalGenre = true;
+
+            if (equalQuery && equalGenre) result.push(book);
         }
 
-        if (sort !== "") {
+        if (sortKey !== "") {
             result.sort(function(a,b) {
+                let r = 0
                 if (typeof a[sortKey] === "string") {
-
+                    r = a[sortKey].localeCompare(b[sortKey], "ru");
                 } else {
-
+                    r = a[sortKey] - b[sortKey];
                 }
+
+                return r * sortDir
             })
         }
 
