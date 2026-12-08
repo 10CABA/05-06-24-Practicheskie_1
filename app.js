@@ -1,4 +1,6 @@
 const library = new Library({ books, users, loans });
+library.currentUser = users[0];
+
 const state = { query: "", genre: "", sortKey: "", sortDir: 1 }
 
 function starsRating(rating) {
@@ -45,10 +47,14 @@ function createRow(book) {
     const tdAction = document.createElement("td");
     const btn = document.createElement("button");
     btn.className = "take";
+    btn.type = "button";
 
     if (book.available) {
         btn.disabled = false
         btn.textContent = "Взять"
+        btn.addEventListener("click", e => {
+            take(book.id);
+        });
     } else {
         btn.disabled = true
         btn.textContent = "Выдана"
@@ -64,12 +70,45 @@ function renderCatalog(list) {
     tbody.replaceChildren(...list.map((book) => createRow(book)))
 }
 
+function renderMyBooks() {
+    const myList = document.getElementById("my-list");
+    const activeLoans = library.getActiveLoans(library.currentUser.id);
 
+    const activeItems = [];
+    for (const loan of activeLoans) {
+        let book_ = null;
+        for (const book of library.books) {
+            if (book.id === loan.bookId) {
+                book_ = book;
+                break;
+            }
+        }
 
-// 3.4
+        if (book_) {
+            const newLi = document.createElement("li");
+            newLi.dataset.bookId = book_.id;
+            newLi.textContent = `${book_.title} — взята ${loan.takenAt}`;
+            activeItems.push(newLi);
+        }
+    }
+
+    myList.replaceChildren(...activeItems);
+}
+
+function take(bookId) {
+    try {
+        library.takeBook(bookId);
+        refresh();
+    } catch (e) {
+        alert(e.message);
+    }
+}
+
+// 3.4. Страница: поиск, фильтр, сортировка
 function refresh() {
     const books = library.find(state);
     renderCatalog(books);
+    renderMyBooks();
 }
 
 for (const form of document.querySelectorAll("form")) {
@@ -78,9 +117,9 @@ for (const form of document.querySelectorAll("form")) {
     });
 }
 
-const searchForm = document.getElementById("search");
-const inputQ = document.getElementById("q");
-const changeGenre = document.getElementById("genre");
+const searchForm = document.querySelector("#search-form");
+const inputQ = searchForm.querySelector('[name="q"]');
+const changeGenre = searchForm.querySelector('[name="genre"]');
 const sortHeaders = document.querySelectorAll("#books th[data-sort]");
 
 if (searchForm) {
@@ -90,14 +129,14 @@ if (searchForm) {
 }
 
 if (inputQ) {
-    inputQ.addEventListener('input', e => {
+    inputQ.addEventListener("input", e => {
         state.query = e.target.value;
         refresh();
     });
 }
 
 if (changeGenre) {
-    changeGenre.addEventListener('change', e => {
+    changeGenre.addEventListener("change", e => {
         state.genre = e.target.value;
         refresh();
     });

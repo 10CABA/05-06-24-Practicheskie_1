@@ -39,6 +39,50 @@ class Library {
         }
 
         return result
+    };
+
+    // 3.5. Выдача книги
+    takeBook(bookId) {
+        if (!this.currentUser) throw new Error("Войдите, чтобы взять книгу");
+        let targetBook = null;
+        for (const book of this.books) {
+            if (book.id === bookId) {
+                targetBook = book;
+                break;
+            }
+        }
+
+        if (!targetBook) throw new Error("Книга не найдена");
+        if (!targetBook.available) throw new Error("Книга уже выдана");
+
+        let maxId = 0;
+        for (const loan of this.loans) {
+            if (loan.id > maxId) maxId = loan.id;
+        }
+
+        const newLoan = {
+            id: maxId + 1,
+            userId: this.currentUser.id,
+            bookId: targetBook.id,
+            takenAt: new Date().toISOString().slice(0, 10),
+            returnedAt: null,
+            rating: null
+        };
+
+        this.loans.push(newLoan);
+        targetBook.available = false;
+
+        return newLoan;
+    }
+
+    getActiveLoans(userId) {
+        const result = [];
+        for (const loan of this.loans) {
+            if (loan.userId === userId && loan.returnedAt === null) {
+                result.push(loan)
+            }
+        }
+        return result;   
     }
 
     //library.find().length
@@ -47,4 +91,4 @@ class Library {
     //library.find({ query: "гипер", genre: "Роман" }).length
     //library.find({ sortKey: "title"}).map(b => b.title)
     //library.find({ sortKey: "year",sortDir: -1 })[0].title
-}
+};
