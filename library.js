@@ -85,6 +85,116 @@ class Library {
         return result;   
     }
 
+    login(login, password) {
+        let foundUser = null;
+        for (const user of this.users) {
+            if (user.login === login && user.password === password) {
+                foundUser = user;
+                break
+            }
+        }
+
+        if (!foundUser) throw new Error("Неверный логин или пароль");
+        this.currentUser = foundUser;
+        return foundUser;
+    }
+
+    logout() {
+        this.currentUser = null
+    }
+
+    addBook(data) {
+        const title = (data.title || "").trim();
+        const author = (data.author || "").trim();
+        const year = Number(data.year);
+        const genre = data.genre || "";
+        const allowedGenres = ["Роман", "Фантастика", "Повесть"];
+
+
+        if (title.length < 2) throw new Error("Название должно быть от 2 символов");
+        if (author === "") throw new Error("Укажите автора");
+        if (!Number.isInteger(year) || year < 1450 || year > 2026) throw new Error("Год должен быть целым числом от 1450 до 2026");
+        if (!allowedGenres.includes(genre)) throw new Error("Выберите жанр из списка");  
+        
+        let maxId = 0;
+        for (const book of this.books) {
+            if (book.id > maxId) {
+                maxId = book.id;
+            }
+        }
+
+        const newBook = {
+            id: maxId + 1,
+            title: title,
+            author: author,
+            year: year,
+            genre: genre,
+
+            available: true,
+            rating: Number(data.rating) || 0,
+        };
+
+        this.books.push(newBook);
+        return newBook
+    }
+
+    getHistory(userId) {
+        const result = [];
+        for (const l of this.loans) {
+            if (l.userId === userId && l.returnedAt !== null) {
+                result.push(l);
+            }
+        }
+        return result;
+    }
+
+    returnBook(loanId) {
+        if (!this.currentUser) throw new Error("Войдите в аккаунт");
+        let fLoan = null;
+
+        for (const l of this.loans) {
+            if (l.id === loanId) {
+                fLoan = l;
+                break;
+            }
+        }
+
+        if (!fLoan) throw new Error("Нет записи выдачи данной книги");
+        if (fLoan.userId !== this.currentUser.id) throw new Error("Это книга другого пользователя!");
+        if (fLoan.returnedAt !== null) throw new Error("Книга уже возвращена");
+
+        for (const b of this.books) {
+            if (b.id === fLoan.bookId) {
+                b.available = true;
+                break
+            }
+        }
+        
+        return fLoan;
+    }
+
+    rateLoan(loanId, rating) {
+        if (!this.currentUser) throw new Error("Войдите в аккаунт");
+
+        const numRating = Number(rating);
+        if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) throw new Error("Оценка должна быть от 1 до 5");
+
+        let fLoan = null;
+        for (const l of this.loans) {
+            if (l.id === loanId) {
+                fLoan = l;
+                break
+            }
+        }
+
+        if (!fLoan) throw new Error("Нет записи выдачи данной книги");
+        if (fLoan.userId !== this.currentUser.id) throw new Error("Нельзя оценить чужую выдачу");
+        if (fLoan.returnedAt === null) throw new Error("Сначала верните книгу");
+
+        fLoan.rating = numRating;
+        return fLoan;
+    }
+
     //library.find().length
     //library.find({ query: "БУЛ" }).map(b =>b.title)
     //library.find({ genre: "Повесть" }).length
