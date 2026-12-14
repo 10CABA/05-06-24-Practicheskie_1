@@ -162,6 +162,7 @@ class Library {
         if (!fLoan) throw new Error("Нет записи выдачи данной книги");
         if (fLoan.userId !== this.currentUser.id) throw new Error("Это книга другого пользователя!");
         if (fLoan.returnedAt !== null) throw new Error("Книга уже возвращена");
+        fLoan.returnedAt = new Date().toISOString().slice(0, 10);
 
         for (const b of this.books) {
             if (b.id === fLoan.bookId) {
@@ -174,6 +175,7 @@ class Library {
     }
 
     rateLoan(loanId, rating) {
+        let sum = 0, count = 0;
         if (!this.currentUser) throw new Error("Войдите в аккаунт");
 
         const numRating = Number(rating);
@@ -190,8 +192,23 @@ class Library {
         if (!fLoan) throw new Error("Нет записи выдачи данной книги");
         if (fLoan.userId !== this.currentUser.id) throw new Error("Нельзя оценить чужую выдачу");
         if (fLoan.returnedAt === null) throw new Error("Сначала верните книгу");
-
+        if (fLoan.rating !== null) throw new Error("Книга оценена");
         fLoan.rating = numRating;
+
+        for (const l of this.loans) {
+            if (l.bookId === fLoan.bookId && l.rating !== null) {
+                sum += l.rating;
+                count += 1
+            }
+        }
+
+        for (const b of this.books) {
+            if (b.id === fLoan.bookId) {
+                b.rating = Math.round((sum/count) * 10) / 10;
+                break
+            }
+        }
+
         return fLoan;
     }
 

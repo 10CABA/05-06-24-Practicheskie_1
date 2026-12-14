@@ -141,8 +141,31 @@ function renderHistory() {
 
         if (fBook) {
             const li = document.createElement("li");
+            if (l.rating !== null) {
+                li.textContent = `${fBook.title} (возвращена ${l.returnedAt}) — ${starsRating(l.rating)}`;
+            } else {
+                li.textContent = `${fBook.title} (возвращена ${l.returnedAt}) `;
 
-            
+                const select = document.createElement("select");
+                select.className = "rate";
+                select.dataset.loanId = l.id;
+
+                const eptyMOt = document.createElement("option");
+                eptyMOt.value = "";
+                eptyMOt.textContent = "Оценить";
+                select.append(eptyMOt);
+
+                for (let i=1; i<=5; i++) {
+                    const option = document.createElement("option");
+                    option.value = i;
+                    option.textContent = `${i} ★`;
+                    select.append(option);
+                }
+
+                li.append(select);
+            }
+
+            historyItems.push(li)
         }
     }
 
@@ -189,12 +212,6 @@ function refresh() {
     renderCatalog(books);
     renderMyBooks();
     renderHistory()
-}
-
-for (const form of document.querySelectorAll("form")) {
-    form.addEventListener("submit", e => {
-        e.preventDefault();
-    });
 }
 
 const searchForm = document.querySelector("#search-form");
@@ -295,9 +312,27 @@ if (addForm) {
             addForm.reset();
             refresh();
         } catch (err) {
-            if (addError) addError.textContent = err.message;
+            if (addError) addError.textContent = err.message
         }
     });
 }
+
+
+const my = document.getElementById("my");
+my.addEventListener("click", e => {
+    if (e.target.className !== "return-btn") return;
+    act(function () {
+        library.returnBook(Number(e.target.dataset.loanId));
+    });
+})
+
+my.addEventListener("change", e => {
+    if (e.target.className !== "rate" || e.target.value === "") return;
+    const loanId = Number(e.target.dataset.loanId)
+    const tValue = Number(e.target.value)
+    act(function () {
+        library.rateLoan(loanId, tValue)
+    })
+})
 
 refresh();
