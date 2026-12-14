@@ -317,6 +317,17 @@ if (addForm) {
     });
 }
 
+// 5.1.2
+window.addEventListener("resize", () => {
+    console.log(window.innerWidth)
+})
+
+// 5.1.3
+let prevTitle = document.title;
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {document.title = "Вернись"}
+    else document.title = previousTitle
+})
 
 const my = document.getElementById("my");
 my.addEventListener("click", e => {

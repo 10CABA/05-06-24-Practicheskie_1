@@ -1,10 +1,33 @@
 class Library {
-    constructor({books, users, loans}) {
+    constructor({books = [], users = [], loans = []} = {}) {
         this.books = books;
         this.users = users;
         this.loans = loans
         this.currentUser = null
     }
+
+    // 5.4
+    save() {
+    localStorage.setItem(
+        "library",
+        JSON.stringify({
+            books: this.books,
+            users: this.users,
+            loans: this.loans,
+            currentUserId: this.currentUser ? this.currentUser.id : null
+        })
+    )}
+
+    async load() {
+        const saved = localStorage.getItem("library");
+
+        if (saved) {
+            data = JSON.parse(saved)
+        } else {
+            
+        }
+    }
+  
 
     // 3.3. Класс Library: метод find
     // find({ query, genre, sortKey, sortDir })
