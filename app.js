@@ -1,4 +1,4 @@
-const library = new Library({ books, users, loans });
+const library = new Library({});
 const state = { query: "", genre: "", sortKey: "", sortDir: 1 }
 
 function starsRating(rating) {
@@ -326,7 +326,7 @@ window.addEventListener("resize", () => {
 let prevTitle = document.title;
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) {document.title = "Вернись"}
-    else document.title = previousTitle
+    else document.title = prevTitle
 })
 
 const my = document.getElementById("my");
@@ -346,4 +346,13 @@ my.addEventListener("change", e => {
     })
 })
 
-refresh();
+async function init(params) {
+    try {
+        await library.load();
+        refresh()
+    } catch(err) {
+        showMessage(`app.js, ошибка загрузки: ${err.message}`)
+    }
+}
+
+init()

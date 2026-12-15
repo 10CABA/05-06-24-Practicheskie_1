@@ -20,13 +20,38 @@ class Library {
 
     async load() {
         const saved = localStorage.getItem("library");
+        let data = null;
 
         if (saved) {
-            data = JSON.parse(saved)
-        } else {
-            
+            try {
+                data = JSON.parse(saved);
+            } catch {
+                localStorage.removeItem("library")
+            }
+        }
+
+        if (!data) {
+            const res = await fetch("seed.json")
+            if (!res.ok) throw new Error(`library.js, ошибка загрузки ${res.status}`);
+            data = await res.json()
+
+        }
+
+        this.books = data.books;
+        this.users = data.users;
+        this.loans = data.loans;
+        this.currentUser = null;
+
+        if (data.currentUserId) {
+            for (const user of this.users) {
+                if (user.id === data.currentUserId) {
+                    this.currentUser = user
+                    break
+                }
+            }
         }
     }
+
   
 
     // 3.3. Класс Library: метод find
@@ -94,6 +119,7 @@ class Library {
 
         this.loans.push(newLoan);
         targetBook.available = false;
+        this.save()
 
         return newLoan;
     }
@@ -119,11 +145,13 @@ class Library {
 
         if (!foundUser) throw new Error("Неверный логин или пароль");
         this.currentUser = foundUser;
+        this.save();
         return foundUser;
     }
 
     logout() {
-        this.currentUser = null
+        this.currentUser = null;
+        this.save();
     }
 
     addBook(data) {
@@ -158,6 +186,7 @@ class Library {
         };
 
         this.books.push(newBook);
+        this.save();
         return newBook
     }
 
@@ -193,7 +222,8 @@ class Library {
                 break
             }
         }
-        
+
+        this.save();
         return fLoan;
     }
 
@@ -232,6 +262,7 @@ class Library {
             }
         }
 
+        this.save();
         return fLoan;
     }
 
