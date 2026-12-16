@@ -89,7 +89,7 @@ function renderMyBooks() {
 
 // 4.5. Возврат и оценка
 function renderHistory() {
-    if (!$("#history-title")) {
+    if ($("#history-title").length === 0) {
         const $h3 = $("<h3>", { id: "history-title" }).text("История");
         const $ul = $("<ul>", { id: "history" });
         $myList.after($h3, $ul);
@@ -128,7 +128,7 @@ function renderHistory() {
                 $li.append($select);
             }
 
-            $historyItems.push($li)
+            $historyList.append($li)
         }
     }
 }
@@ -172,18 +172,18 @@ function refresh() {
 }
 
 $searchForm.on("submit", function (e) {e.preventDefault()});
-$inputQ.on("input", function () {
+$inputQ.on("input", function() {
     state.query = $(this).val();
     refresh()
 })
 
-$changeGenre.on("change", function () {
+$changeGenre.on("change", function() {
     state.genre = $(this).val();
     refresh()
 })
 
 
-$thead.on("click", "th[data-sort]", function () {
+$thead.on("click", "th[data-sort]", function() {
     const key = $(this).data("sort");
 
     if (state.sortKey === key) {
@@ -196,25 +196,25 @@ $thead.on("click", "th[data-sort]", function () {
     refresh()
 })
 
-$tbody.on("click", "button.take", function () {
+$tbody.on("click", "button.take", function() {
     const $btn = $(this);
     if ($btn.prop("disabled")) return;
     const bookId = $btn.closest("tr.book").data("id");
     take(bookId)
 })
 
-$auth.on("click", "#btn-login", function () {
+$auth.on("click", "#btn-login", function() {
     $loginError.text("");
     $loginForm.toggleClass("hidden");
 })
 
-$auth.on("click", "#btn-logout", function () {
+$auth.on("click", "#btn-logout", function() {
     library.logout();
     showMessage("");
     refresh();
 })
 
-$loginForm.on("submit", function (e) {
+$loginForm.on("submit", function(e) {
     e.preventDefault();
     const login = $loginForm.find('[name="login"]').val();
     const password = $loginForm.find('[name="password"]').val();
@@ -224,14 +224,16 @@ $loginForm.on("submit", function (e) {
         $loginError.text("");
         $loginForm[0].reset();
         $loginForm.addClass("hidden");
+
         showMessage("");
         refresh();
+        
     } catch (err) {
         $loginError.text(err.message);
     }
 })
 
-$addForm.on("submit", function (e) {
+$addForm.on("submit", function(e) {
     e.preventDefault();
     const data = {
         title: $addForm.find('[name="title"]').val(),
@@ -254,32 +256,27 @@ $addForm.on("submit", function (e) {
 
 
 // 5.1.2
-$(window).on("resize", function () {
+$(window).on("resize", function() {
     console.log($(window).width())
 })
 
 // 5.1.3
 let prevTitle = document.title;
-$(document).on("visibilitychange", function () {
+$(document).on("visibilitychange", function() {
     if (document.hidden) document.title = "Вернись";
     else document.title = prevTitle;
 })
 
-const my = document.getElementById("my");
-my.addEventListener("click", e => {
-    if (e.target.className !== "return-btn") return;
-    act(function () {
-        library.returnBook(Number(e.target.dataset.loanId));
-    });
+$my.on("click", ".return-btn", function() {
+    const loanId = $(this).data("loan-id");
+    act(() => {library.returnBook(loanId)})
 })
 
-my.addEventListener("change", e => {
-    if (e.target.className !== "rate" || e.target.value === "") return;
-    const loanId = Number(e.target.dataset.loanId)
-    const tValue = Number(e.target.value)
-    act(function () {
-        library.rateLoan(loanId, tValue)
-    })
+$my.on("change", ".rate", function() {
+    const $select = $(this);
+    const loanId = $select.data("loan-id");
+    const tValue = Number($select.val());
+    act(() => {library.rateLoan(loanId, tValue)})
 })
 
 async function init(params) {
